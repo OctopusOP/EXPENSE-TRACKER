@@ -24,12 +24,12 @@ interface Props {
   onUpdateSettings: (patch: Partial<UserSettings>) => Promise<void>;
 }
 
-const ENV_TEMPLATE = `VITE_FIREBASE_API_KEY=your_api_key
-VITE_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=your_project_id
-VITE_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
-VITE_FIREBASE_MESSAGING_SENDER_ID=1234567890
-VITE_FIREBASE_APP_ID=1:1234567890:web:abcdef`;
+const ENV_TEMPLATE = `NEXT_PUBLIC_FIREBASE_API_KEY=your_api_key
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=1234567890
+NEXT_PUBLIC_FIREBASE_APP_ID=1:1234567890:web:abcdef`;
 
 export function SettingsView({ settings, transactions, budgets, onUpdateSettings }: Props) {
   const { user, isDemoMode, updateDisplayName, logOut } = useAuth();
@@ -212,7 +212,7 @@ export function SettingsView({ settings, transactions, budgets, onUpdateSettings
           <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
             {isFirebaseConfigured
               ? 'Your app is connected to Firebase Authentication and Cloud Firestore. All records sync in real time under users/{uid}.'
-              : 'Copy .env.example to .env and add your Firebase web app credentials, then deploy firestore.rules to switch from local storage to live Cloud Firestore.'}
+              : 'Copy .env.example to .env.local and add your Firebase web app credentials, then deploy firestore.rules to switch from local storage to live Cloud Firestore.'}
           </p>
 
           <div className="code-block">

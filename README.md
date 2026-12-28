@@ -1,6 +1,6 @@
 # Ledgerly — Expense Tracker with Auth & Firebase
 
-A clean, modern personal expense tracker built with **React**, **TypeScript**, **Vite**, **Vanilla CSS**, **Recharts**, **Firebase Authentication**, and **Cloud Firestore**.
+A clean, modern personal expense tracker built with **React**, **TypeScript**, **Next.js**, **Vanilla CSS**, **Recharts**, **Firebase Authentication**, and **Cloud Firestore**.
 
 ## Features
 
@@ -16,7 +16,7 @@ A clean, modern personal expense tracker built with **React**, **TypeScript**, *
 ## Quick Start
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -26,21 +26,22 @@ npm run dev
 2. Enable **Authentication** → Sign-in method → **Email/Password** and **Google**.
 3. Create a **Cloud Firestore** database.
 4. Register a **Web App** in Project Settings and copy your config values.
-5. Copy `.env.example` to `.env` and fill in your values:
+5. Copy `.env.example` to `.env.local` and fill in your values:
 
 ```env
-VITE_FIREBASE_API_KEY=your_api_key
-VITE_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=your_project_id
-VITE_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
-VITE_FIREBASE_MESSAGING_SENDER_ID=1234567890
-VITE_FIREBASE_APP_ID=1:1234567890:web:abcdef
+NEXT_PUBLIC_FIREBASE_API_KEY=your_api_key
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=1234567890
+NEXT_PUBLIC_FIREBASE_APP_ID=1:1234567890:web:abcdef
 ```
 
 6. Deploy the Firestore security rules and indexes:
 
 ```bash
-firebase deploy --only firestore
+npx firebase-tools login
+npx firebase-tools deploy --only firestore --project YOUR_PROJECT_ID
 ```
 
 7. Restart `npm run dev`. The sidebar badge will switch automatically from **Local Demo Mode** to **Firestore Synced**.
@@ -56,9 +57,14 @@ users/{uid}
         └── category, limit, month, updatedAt
 ```
 
-## Build & Deploy
+## Deploy to Vercel
 
-```bash
-npm run build
-firebase deploy --only hosting
-```
+Use Node.js 24 and npm. Test locally with `npm run build` followed by `npm start`.
+
+1. Push the Next.js changes to GitHub and import the repository at https://vercel.com/new.
+2. Select Next.js, use the repository root, and leave build and output settings at their defaults.
+3. Add the six public Firebase web settings above to Vercel before deploying. Leave them blank for a browser-only demo. Never put service account credentials in public variables.
+4. Deploy and add your production hostname under Firebase Authentication → Settings → Authorized domains. Add any custom sign-in domain there too.
+5. Verify sign-in and save a transaction. Refresh to confirm it persists. Redeploy after changing environment variables.
+
+Vercel builds the frontend. Deploy Firestore rules and indexes separately using the command above.
