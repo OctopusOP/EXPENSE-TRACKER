@@ -60,7 +60,7 @@ export function getRecentMonthKeys(count: number, endMonthKey: string): string[]
   return result;
 }
 
-export function exportTransactionsToCSV(transactions: Transaction[], filename = 'ledgerly-transactions.csv'): void {
+export function exportTransactionsToCSV(transactions: Transaction[], filename = 'expense-tracker-transactions.csv'): void {
   const headers = ['Date', 'Title', 'Type', 'Category', 'Payment Method', 'Amount', 'Notes'];
   const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
 
@@ -86,7 +86,7 @@ export function exportTransactionsToCSV(transactions: Transaction[], filename = 
   URL.revokeObjectURL(url);
 }
 
-export function exportJSON(data: unknown, filename = 'ledgerly-backup.json'): void {
+export function exportJSON(data: unknown, filename = 'expense-tracker-backup.json'): void {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

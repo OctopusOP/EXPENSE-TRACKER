@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import '../index.css';
 
 export const metadata: Metadata = {
-  title: 'Ledgerly — Personal Expense Tracker & Budget Planner',
+  title: 'Expense Tracker',
   description: 'Track income, expenses, and monthly budgets in one place.',
 };
 

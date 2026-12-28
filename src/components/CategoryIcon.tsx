@@ -57,7 +57,7 @@ export function CategoryIcon({ category, theme, size = 18 }: Props) {
       className="cat-icon-box"
       style={{
         background: theme === 'dark' ? meta.bgDark : meta.bgLight,
-        color: meta.color,
+        color: theme === 'dark' ? `color-mix(in srgb, ${meta.color} 55%, white)` : meta.color,
       }}
       aria-hidden="true"
     >

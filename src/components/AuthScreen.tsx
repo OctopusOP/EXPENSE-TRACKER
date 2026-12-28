@@ -35,7 +35,7 @@ export function AuthScreen() {
         showToast('Signed in successfully');
       } else if (mode === 'signup') {
         await signUp(name, email, password);
-        showToast('Account created. Welcome to Ledgerly!');
+        showToast('Account created. Welcome to Expense Tracker!');
       } else {
         await resetPassword(email);
         setResetSent(true);
@@ -68,7 +68,7 @@ export function AuthScreen() {
           <div className="brand-logo">
             <Wallet size={22} />
           </div>
-          Ledgerly
+          Expense Tracker
         </div>
         <h1>
           Your money,
@@ -109,7 +109,7 @@ export function AuthScreen() {
               {mode === 'reset' && 'Reset your password'}
             </h2>
             <p>
-              {mode === 'signin' && 'Sign in to your Ledgerly account.'}
+              {mode === 'signin' && 'Sign in to your Expense Tracker account.'}
               {mode === 'signup' && 'Set up your personal account.'}
               {mode === 'reset' && 'Enter your email and we will send a recovery link.'}
             </p>
@@ -273,7 +273,7 @@ export function AuthScreen() {
           <div className="auth-footer">
             {mode === 'signin' && (
               <>
-                New to Ledgerly?{' '}
+                New to Expense Tracker?{' '}
                 <button type="button" className="auth-link" onClick={() => switchMode('signup')}>
                   Create an account
                 </button>

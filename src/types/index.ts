@@ -1,4 +1,4 @@
-export type TransactionType = 'income' | 'expense';
+export type TransactionType = 'income' | 'expense' | 'transfer' | 'lent' | 'repaid';
 
 export type PaymentMethod =
   | 'Card'
@@ -43,6 +43,7 @@ export type CurrencyCode = 'USD' | 'INR' | 'EUR' | 'GBP' | 'JPY';
 export type ThemeMode = 'light' | 'dark';
 
 export interface UserSettings {
+  opening?: { Cash: number; UPI: number };
   currency: CurrencyCode;
   theme: ThemeMode;
 }

@@ -9,7 +9,8 @@ service cloud.firestore {
 
     // Validate transaction payload
     function isValidTransaction(data) {
-      return data.type in ['income', 'expense']
+      return (data.type in ['income', 'expense', 'lent', 'repaid'] ||
+          (data.type == 'transfer' && data.paymentMethod in ['Cash', 'UPI']))
         && data.amount is number
         && data.amount > 0
         && data.title is string

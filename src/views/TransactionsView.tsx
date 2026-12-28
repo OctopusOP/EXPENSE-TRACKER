@@ -1,3 +1,4 @@
+import { sign } from '../utils/accounts';
 import { useMemo, useState } from 'react';
 import {
   ArrowDownUp,
@@ -9,7 +10,7 @@ import {
 } from 'lucide-react';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { ALL_CATEGORIES, PAYMENT_METHODS } from '../constants/categories';
-import type { CurrencyCode, ThemeMode, Transaction } from '../types';
+import type { CurrencyCode, ThemeMode, Transaction, TransactionType } from '../types';
 import {
   exportTransactionsToCSV,
   formatCurrency,
@@ -38,7 +39,7 @@ export function TransactionsView({
 }: Props) {
   const [search, setSearch] = useState('');
   const [scope, setScope] = useState<'month' | 'all'>('month');
-  const [typeFilter, setTypeFilter] = useState<'all' | 'income' | 'expense'>('all');
+  const [typeFilter, setTypeFilter] = useState<'all' | TransactionType>('all');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [methodFilter, setMethodFilter] = useState('all');
   const [sortBy, setSortBy] = useState<'date' | 'amount'>('date');
@@ -59,7 +60,7 @@ export function TransactionsView({
       .filter((tx) => (scope === 'month' ? tx.date.startsWith(selectedMonth) : true))
       .filter((tx) => (typeFilter === 'all' ? true : tx.type === typeFilter))
       .filter((tx) => (categoryFilter === 'all' ? true : tx.category === categoryFilter))
-      .filter((tx) => (methodFilter === 'all' ? true : tx.paymentMethod === methodFilter))
+      .filter((tx) => (methodFilter === 'all' ? true : tx.paymentMethod === methodFilter || (tx.type === "transfer" && ["Cash","UPI"].includes(methodFilter))))
       .filter((tx) => {
         if (!q) return true;
         return (
@@ -114,12 +115,15 @@ export function TransactionsView({
               <select
                 className="select filter-select"
                 value={typeFilter}
-                onChange={(e) => setTypeFilter(e.target.value as 'all' | 'income' | 'expense')}
+                onChange={(e) => setTypeFilter(e.target.value as 'all' | TransactionType)}
                 aria-label="Filter by type"
               >
                 <option value="all">All types</option>
                 <option value="expense">Expenses</option>
                 <option value="income">Income</option>
+                <option value="transfer">Transfers</option>
+                <option value="lent">Money lent</option>
+                <option value="repaid">Repaid to me</option>
               </select>
 
               <select
@@ -129,6 +133,7 @@ export function TransactionsView({
                 aria-label="Filter by category"
               >
                 <option value="all">All categories</option>
+                {['Cash → UPI','UPI → Cash','Money lent','Repaid to me'].map(label=><option key={label}>{label}</option>)}
                 {ALL_CATEGORIES.map((c) => (
                   <option key={c.name} value={c.name}>
                     {c.name}
@@ -157,7 +162,7 @@ export function TransactionsView({
               className="btn btn-secondary btn-sm"
               style={{ height: 38 }}
               disabled={filtered.length === 0}
-              onClick={() => exportTransactionsToCSV(filtered, `ledgerly-${scope === 'month' ? selectedMonth : 'all'}.csv`)}
+              onClick={() => exportTransactionsToCSV(filtered, `expense-tracker-${scope === 'month' ? selectedMonth : 'all'}.csv`)}
             >
               <Download size={15} />
               Export CSV
@@ -254,7 +259,7 @@ export function TransactionsView({
                     </td>
                     <td className="text-right">
                       <span className={`tx-amount tabular ${tx.type}`}>
-                        {tx.type === 'income' ? '+' : '-'}
+                        {sign[tx.type]}
                         {formatCurrency(tx.amount, currency)}
                       </span>
                     </td>

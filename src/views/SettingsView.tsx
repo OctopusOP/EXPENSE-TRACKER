@@ -146,7 +146,7 @@ export function SettingsView({ settings, transactions, budgets, onUpdateSettings
             <button
               type="button"
               className="btn btn-secondary btn-sm"
-              onClick={() => exportTransactionsToCSV(transactions, 'ledgerly-all-transactions.csv')}
+              onClick={() => exportTransactionsToCSV(transactions, 'expense-tracker-all-transactions.csv')}
             >
               <Download size={14} />
               Export CSV

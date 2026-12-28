@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Ledgerly Design System — Calm Editorial Fintech
+   Expense Tracker Design System — Calm Editorial Fintech
    Light-mode default with refined Dark mode support.
    ========================================================================== */
 
@@ -2012,3 +2012,83 @@ body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Theme native controls and chart labels alongside the app surfaces. */
+:root {color-scheme:light}
+:root[data-theme='dark'] {
+  color-scheme:dark;
+  --text-primary:#f5f4ff;
+  --text-secondary:#d5d3eb;
+  --text-muted:#b9b7d5;
+  --text-faint:#a09dbd;
+  --border-focus:var(--accent);
+  --border:#494863;
+  --border-subtle:#383852;
+  --income:#60e6c1;
+  --expense:#ff94ac;
+  --warning:#ffcd75;
+  --info:#97caff;
+}
+select option,select optgroup {background:var(--bg-surface);color:var(--text-primary)}
+.month-picker {color:var(--text-primary);flex-shrink:0}
+.month-picker-label {white-space:nowrap;min-width:9em;font-weight:700}
+.month-picker .btn-icon {color:var(--accent-text)}
+.recharts-cartesian-axis-tick-value {fill:var(--text-muted)}
+.recharts-tooltip-label {color:var(--text-primary)}
+.sidebar .brand-mark {font-size:17px;white-space:nowrap}
+.sidebar-brand {padding-inline:15px}
+.sidebar .brand-logo{flex-shrink:0}
+.entry-types {grid-template-columns:repeat(4,minmax(0,1fr))}
+.quick-entry .segmented-btn[aria-pressed=true] {background:var(--bg-surface);color:var(--accent-text);box-shadow:var(--shadow-xs)}
+.quick-entry .modal-header {padding:12px 18px}
+.quick-entry .modal-body {padding:16px;gap:13px}
+.entry-amount {display:flex;align-items:center;color:var(--accent-text);font-size:28px;gap:10px;padding:4px 12px;border-bottom:2px solid var(--border)}
+.entry-amount:focus-within {border-color:var(--accent)}
+.entry-amount input {min-width:0;width:100%;font-size:32px;font-weight:700;background:none;border:none;outline:none;color:var(--text-primary);appearance:textfield}
+.entry-amount input::-webkit-inner-spin-button {appearance:none}
+.entry-amount input::placeholder {color:var(--text-faint)}
+.entry-fields,.account-grid {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px}
+.entry-fields .method-choice {align-items:center}
+.quick-entry details .field {margin-top:10px;gap:0}
+.month-picker-label {display:block; color:var(--text-primary);-webkit-text-fill-color:currentColor}
+.month-picker {background:var(--bg-surface);border-color:var(--border)}
+.recharts-cartesian-axis-tick text {font-weight:500}
+@media(max-width:640px){.entry-fields .method-choice .segmented-btn {height:34px}}
+.quick-entry summary {color:var(--accent-text);cursor:pointer;font-size:13px;font-weight:600;padding:6px 0}
+.quick-entry details .input {margin-top:8px;min-width:0}
+.quick-entry .modal-footer {padding:12px 16px}
+#tx-save-btn {flex:1;min-height:43px}
+.tx-amount.transfer,.tx-amount.lent,.tx-amount.repaid {color:var(--accent-text)}
+.account-panel {padding:18px 20px}
+.account-line,.account-value {display:flex;align-items:center;gap:10px}
+.account-line {justify-content:space-between;flex-wrap:wrap}
+.account-panel .account-grid {grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+.account-panel form .btn {margin-top:12px}
+.account-value {border-radius:14px;padding:14px;background:var(--bg-subtle)}
+.account-value svg {color:var(--accent-text);flex-shrink:0}
+.account-value span {color:var(--text-muted);font-size:13px}
+.account-value strong {display:block;overflow-wrap:anywhere;font-size:19px}
+.account-value div,.account-grid .field {min-width:0}
+.loan-line {border-top:1px solid var(--border);margin-top:12px;padding-top:12px;overflow-wrap:anywhere;text-transform:capitalize}
+@media(max-width:640px) {
+ .account-panel {padding:14px}
+ .account-value {flex-direction:column;align-items:flex-start;padding:10px;gap:4px}
+ .account-value strong {font-size:16px}
+ .account-value div {max-width:100%}
+ .month-picker-label {min-width:8.6em}
+ .overlay:has(.quick-entry) {padding:10px}
+ .quick-entry .segmented-btn {font-size:12px;height:39px}
+ .quick-entry .select,.quick-entry .input {min-width:0;padding-inline:7px}
+ .quick-entry .modal-body {padding:12px}
+}
+@media(max-width:370px){
+ .topbar-actions:has(.month-picker){gap:4px}
+ .month-picker{padding:0;gap:0}
+ .account-line .auth-link {font-size:12px}
+}
+@media(max-width:640px){
+  .toast-container .toast:not(:last-child) { display:none }
+  .toolbar-filters select[aria-label="Date scope"] {grid-column:1/-1}
+  .toolbar-filters select[aria-label="Filter by payment method"] {grid-column:1/-1}
+}
+.modal > form {display:flex;flex-direction:column;min-height:0}

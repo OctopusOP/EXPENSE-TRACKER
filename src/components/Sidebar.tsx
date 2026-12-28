@@ -43,7 +43,7 @@ export function Sidebar({ activeView, mobileOpen, onSelect, onCloseMobile }: Pro
             <div className="brand-logo">
               <Wallet size={17} strokeWidth={2.3} />
             </div>
-            <span>Ledgerly</span>
+            <span>Expense Tracker</span>
           </div>
           <button
             type="button"

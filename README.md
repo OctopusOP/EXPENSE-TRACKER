@@ -1,4 +1,4 @@
-# Ledgerly — Expense Tracker with Auth & Firebase
+# Expense Tracker
 
 A clean, modern personal expense tracker built with **React**, **TypeScript**, **Next.js**, **Vanilla CSS**, **Recharts**, **Firebase Authentication**, and **Cloud Firestore**.
 
@@ -67,3 +67,13 @@ Use Node.js 24 and npm. Test locally with `npm run build` followed by `npm start
 5. Verify sign-in and save a transaction. Refresh to confirm it persists. Redeploy after changing environment variables.
 
 Vercel builds the frontend. Deploy Firestore rules and indexes separately using the command above.
+
+## Cash, UPI and lending
+
+Publish the updated `firestore.rules` before deploying this version. Older rules reject transfers, loans and repayments.
+
+- Set current balances on Overview or Budgets. The app adjusts the opening amounts for existing entries. Balances are manual and include all recorded dates.
+- A transfer uses the outgoing payment method. The other account receives the same amount.
+- For money lent, use Loan → I lent. Use Loan → Repaid to me with the same name for full or partial repayment. Names are matched without regard to case.
+- Cash and UPI monthly limits count expenses only. Category totals exclude these limits so an expense is never counted twice in the summary.
+- Card, bank transfer and wallet entries affect the overall balance and appear under other methods. They are separate from the UPI account.

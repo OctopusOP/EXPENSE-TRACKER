@@ -1,3 +1,4 @@
+import { sign } from '../utils/accounts';
 import { useMemo } from 'react';
 import {
   ArrowDownLeft,
@@ -31,6 +32,8 @@ import {
 } from '../utils/format';
 
 interface Props {
+  totalBalance:number;
+  accounts:React.ReactNode;
   transactions: Transaction[];
   selectedMonth: string;
   currency: CurrencyCode;
@@ -41,6 +44,7 @@ interface Props {
 }
 
 export function DashboardView({
+  totalBalance,accounts,
   transactions,
   selectedMonth,
   currency,
@@ -63,20 +67,15 @@ export function DashboardView({
     const prevIncome = prevTxs.filter((t) => t.type === 'income').reduce((s, t) => s + t.amount, 0);
     const prevExpense = prevTxs.filter((t) => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
 
-    const allIncome = transactions.filter((t) => t.type === 'income').reduce((s, t) => s + t.amount, 0);
-    const allExpense = transactions.filter((t) => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
-    const totalBalance = allIncome - allExpense;
-
     const incomeDelta = prevIncome > 0 ? Math.round(((income - prevIncome) / prevIncome) * 100) : null;
     const expenseDelta = prevExpense > 0 ? Math.round(((expense - prevExpense) / prevExpense) * 100) : null;
 
     return {
-      currentTxs,
+      currentTxs, expenseCount: currentTxs.filter(t => t.type === "expense").length,
       income,
       expense,
       net,
       savingsRate,
-      totalBalance,
       incomeDelta,
       expenseDelta,
     };
@@ -125,10 +124,10 @@ export function DashboardView({
   }, [stats.currentTxs]);
 
   const recentTxs = stats.currentTxs.slice(0, 6);
-  const gridColor = theme === 'dark' ? '#263040' : '#EDF2F7';
-  const tickColor = theme === 'dark' ? '#94A3B8' : '#64748B';
-  const tooltipBg = theme === 'dark' ? '#151B23' : '#FFFFFF';
-  const tooltipBorder = theme === 'dark' ? '#263040' : '#E2E8F0';
+  const gridColor = 'var(--border-subtle)';
+  const tickColor = 'var(--text-muted)';
+  const tooltipBg = 'var(--bg-surface)';
+  const tooltipBorder = 'var(--border)';
 
   return (
     <>
@@ -140,7 +139,7 @@ export function DashboardView({
               <Wallet size={16} />
             </div>
           </div>
-          <div className="kpi-value tabular">{formatCurrency(stats.totalBalance, currency)}</div>
+          <div className="kpi-value tabular">{formatCurrency(totalBalance, currency)}</div>
           <div className="kpi-foot">
             Net this month:{' '}
             <span className={stats.net >= 0 ? 'delta-up tabular' : 'delta-down tabular'}>
@@ -191,7 +190,7 @@ export function DashboardView({
                 vs last month
               </>
             ) : (
-              `${stats.currentTxs.filter((t) => t.type === 'expense').length} transactions`
+              `${stats.expenseCount} ${stats.expenseCount === 1 ? 'transaction' : 'transactions'}`
             )}
           </div>
         </div>
@@ -214,6 +213,7 @@ export function DashboardView({
         </div>
       </section>
 
+      {accounts}
       <section className="dashboard-charts">
         <div className="card">
           <div className="card-header">
@@ -227,17 +227,17 @@ export function DashboardView({
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={cashflowData} barGap={6} margin={{ top: 8, right: 6, left: -8, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                  <XAxis dataKey="month" tick={{ fill: tickColor, fontSize: 12 }} axisLine={false} tickLine={false} />
+                  <XAxis dataKey="month" interval={0} tickMargin={7} tick={{ fill: tickColor, fontSize: 12 }} axisLine={false} tickLine={false} />
                   <YAxis
                     tick={{ fill: tickColor, fontSize: 11.5 }}
                     axisLine={false}
                     tickLine={false}
                     tickFormatter={(v) => formatCurrency(v, currency, true)}
                   />
-                  <Tooltip
+                  <Tooltip itemStyle={{color:'var(--text-primary)'}}
                     cursor={{ fill: theme === 'dark' ? 'rgba(255,255,255,0.04)' : 'rgba(15,23,42,0.04)' }}
                     contentStyle={{
-                      background: tooltipBg,
+                      background: tooltipBg, color:'var(--text-primary)',
                       border: `1px solid ${tooltipBorder}`,
                       borderRadius: 10,
                       boxShadow: 'var(--shadow-md)',
@@ -245,8 +245,8 @@ export function DashboardView({
                     }}
                     formatter={(value) => formatCurrency(Number(value), currency)}
                   />
-                  <Bar dataKey="Income" fill="#8063f0" radius={[6, 6, 0, 0]} maxBarSize={28} />
-                  <Bar dataKey="Expenses" fill={theme === 'dark' ? '#50d7bf' : '#28bda5'} radius={[6, 6, 0, 0]} maxBarSize={28} />
+                  <Bar dataKey="Income" fill="var(--income)" radius={[6, 6, 0, 0]} maxBarSize={28} />
+                  <Bar dataKey="Expenses" fill="var(--expense)" radius={[6, 6, 0, 0]} maxBarSize={28} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -285,9 +285,9 @@ export function DashboardView({
                           <Cell key={entry.name} fill={entry.color} />
                         ))}
                       </Pie>
-                      <Tooltip
+                      <Tooltip itemStyle={{color:'var(--text-primary)'}}
                         contentStyle={{
-                          background: tooltipBg,
+                          background: tooltipBg, color:'var(--text-primary)',
                           border: `1px solid ${tooltipBorder}`,
                           borderRadius: 10,
                           fontSize: 12.5,
@@ -366,7 +366,7 @@ export function DashboardView({
                 </div>
                 <div className="tx-right">
                   <span className={`tx-amount tabular ${tx.type}`}>
-                    {tx.type === 'income' ? '+' : '-'}
+                    {sign[tx.type]}
                     {formatCurrency(tx.amount, currency)}
                   </span>
                 </div>

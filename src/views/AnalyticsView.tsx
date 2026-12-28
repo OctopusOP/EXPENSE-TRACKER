@@ -72,10 +72,10 @@ export function AnalyticsView({ transactions, selectedMonth, currency, theme }: 
 
   const peak = dailySeries.reduce((best, day) => (day.Spent > best.Spent ? day : best));
   const activeDays = dailySeries.filter((day) => day.Spent > 0).length;
-  const gridColor = theme === 'dark' ? '#263040' : '#EDF2F7';
-  const tickColor = theme === 'dark' ? '#94A3B8' : '#64748B';
-  const tooltipBg = theme === 'dark' ? '#151B23' : '#FFFFFF';
-  const tooltipBorder = theme === 'dark' ? '#263040' : '#E2E8F0';
+  const gridColor = 'var(--border-subtle)';
+  const tickColor = 'var(--text-muted)';
+  const tooltipBg = 'var(--bg-surface)';
+  const tooltipBorder = 'var(--border)';
 
   return (
     <>
@@ -129,8 +129,8 @@ export function AnalyticsView({ transactions, selectedMonth, currency, theme }: 
               <AreaChart data={dailySeries} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
                 <defs>
                   <linearGradient id="spendFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#8764f2" stopOpacity={0.38} />
-                    <stop offset="95%" stopColor="#8764f2" stopOpacity={0.01} />
+                    <stop offset="5%" stopColor="var(--accent)" stopOpacity={0.38} />
+                    <stop offset="95%" stopColor="var(--accent)" stopOpacity={0.01} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
@@ -146,9 +146,9 @@ export function AnalyticsView({ transactions, selectedMonth, currency, theme }: 
                   tickLine={false}
                   tickFormatter={(v) => formatCurrency(v, currency, true)}
                 />
-                <Tooltip
+                <Tooltip itemStyle={{color:'var(--text-primary)'}}
                   contentStyle={{
-                    background: tooltipBg,
+                    background: tooltipBg, color:'var(--text-primary)',
                     border: `1px solid ${tooltipBorder}`,
                     borderRadius: 10,
                     fontSize: 12.5,
@@ -160,7 +160,7 @@ export function AnalyticsView({ transactions, selectedMonth, currency, theme }: 
                   isAnimationActive={false}
                   type="monotone"
                   dataKey={cumulative ? 'Total' : 'Spent'}
-                  stroke="#8764f2"
+                  stroke="var(--accent)"
                   strokeWidth={2.2}
                   fill="url(#spendFill)"
                 />

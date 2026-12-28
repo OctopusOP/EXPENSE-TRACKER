@@ -1,12 +1,7 @@
-import { useEffect, useState } from 'react';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Menu,
-  Moon,
-  Plus,
-  Sun,
-} from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ChevronLeft, ChevronRight, Menu, Moon, Plus, Sun } from 'lucide-react';
+import { Accounts } from './components/Accounts';
+import { balances } from './utils/accounts';
 import { AuthScreen } from './components/AuthScreen';
 import { BudgetModal } from './components/BudgetModal';
 import { Sidebar } from './components/Sidebar';
@@ -24,14 +19,7 @@ import {
   updateTransaction,
   upsertBudget,
 } from './services/dataService';
-import type {
-  AppView,
-  Budget,
-  BudgetInput,
-  Transaction,
-  TransactionInput,
-  UserSettings,
-} from './types';
+import type { AppView, Budget, BudgetInput, Transaction, TransactionInput, UserSettings } from './types';
 import { formatMonthLabel, getCurrentMonthKey, shiftMonth } from './utils/format';
 import { AnalyticsView } from './views/AnalyticsView';
 import { BudgetsView } from './views/BudgetsView';
@@ -67,6 +55,11 @@ export function App() {
   const [budgetModalOpen, setBudgetModalOpen] = useState(false);
   const [editingBudget, setEditingBudget] = useState<Budget | null>(null);
 
+  const monthBudgetCategories = useMemo(
+    () => budgets.filter((b) => b.month === selectedMonth).map((b) => b.category),
+    [budgets, selectedMonth]
+  );
+
   // Sync theme to document root
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', settings.theme);
@@ -100,10 +93,14 @@ export function App() {
       fail
     );
 
-    const unsubSettings = subscribeSettings(user.uid, (next) => {
-      setSettings(next);
-      ready('settings');
-    }, fail);
+    const unsubSettings = subscribeSettings(
+      user.uid,
+      (next) => {
+        setSettings(next);
+        ready('settings');
+      },
+      fail
+    );
 
     return () => {
       unsubTx();
@@ -165,7 +162,7 @@ export function App() {
     return (
       <div className="loader-screen">
         <div className="spinner" />
-        <span style={{ fontSize: 13.5 }}>Loading Ledgerly...</span>
+        <span style={{ fontSize: 13.5 }}>Loading Expense Tracker...</span>
       </div>
     );
   }
@@ -174,10 +171,14 @@ export function App() {
     return <AuthScreen />;
   }
 
-  const monthBudgetCategories = budgets
-    .filter((b) => b.month === selectedMonth)
-    .map((b) => b.category);
-
+  const values = balances(transactions, settings.opening);
+  const accountPanel = (
+    <Accounts
+      values={values}
+      settings={settings}
+      onSave={(opening) => updateSettings(user.uid, { opening })}
+    />
+  );
   return (
     <div className="app-shell">
       <Sidebar
@@ -216,7 +217,7 @@ export function App() {
                 >
                   <ChevronLeft size={16} />
                 </button>
-                <span className="month-picker-label">{formatMonthLabel(selectedMonth)}</span>
+                <time className="month-picker-label" dateTime={selectedMonth} aria-live="polite">{formatMonthLabel(selectedMonth)}</time>
                 <button
                   type="button"
                   className="btn-icon"
@@ -261,7 +262,9 @@ export function App() {
           {loadFailed ? (
             <div className="empty-state" role="alert">
               <p>We couldn’t load your account. Please try again.</p>
-              <button className="btn btn-primary" onClick={() => window.location.reload()}>Retry</button>
+              <button className="btn btn-primary" onClick={() => window.location.reload()}>
+                Retry
+              </button>
             </div>
           ) : dataLoading ? (
             <div className="empty-state" style={{ padding: '80px 20px' }}>
@@ -272,6 +275,8 @@ export function App() {
             <>
               {activeView === 'dashboard' && (
                 <DashboardView
+                  totalBalance={values.total}
+                  accounts={accountPanel}
                   transactions={transactions}
                   selectedMonth={selectedMonth}
                   currency={settings.currency}
@@ -290,10 +295,13 @@ export function App() {
                   theme={settings.theme}
                   onAddTransaction={handleOpenAddTx}
                   onEditTransaction={handleEditTx}
-                  onDeleteTransaction={(id) => handleDeleteTx(id).catch(() => showToast('Could not delete transaction.', 'error'))}
+                  onDeleteTransaction={(id) =>
+                    handleDeleteTx(id).catch(() => showToast('Could not delete transaction.', 'error'))
+                  }
                 />
               )}
 
+              {activeView === 'budgets' && accountPanel}
               {activeView === 'budgets' && (
                 <BudgetsView
                   budgets={budgets}
@@ -334,14 +342,17 @@ export function App() {
         </main>
       </div>
 
-      <TransactionModal
-        open={txModalOpen}
-        currency={settings.currency}
-        initialTx={editingTx}
-        onClose={() => setTxModalOpen(false)}
-        onSave={handleSaveTx}
-        onDelete={handleDeleteTx}
-      />
+      {txModalOpen && (
+        <TransactionModal
+          selectedMonth={activeView === 'settings' ? getCurrentMonthKey() : selectedMonth}
+          transactions={transactions}
+          currency={settings.currency}
+          initialTx={editingTx}
+          onClose={() => setTxModalOpen(false)}
+          onSave={handleSaveTx}
+          onDelete={handleDeleteTx}
+        />
+      )}
 
       <BudgetModal
         open={budgetModalOpen}

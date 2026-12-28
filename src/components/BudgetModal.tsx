@@ -89,7 +89,7 @@ export function BudgetModal({
             </p>
 
             <label className="field">
-              <span className="field-label">Category</span>
+              <span className="field-label">Budget for</span>
               <select
                 id="budget-category"
                 className="select"
@@ -97,11 +97,12 @@ export function BudgetModal({
                 onChange={(e) => setCategory(e.target.value)}
                 disabled={Boolean(initialBudget)}
               >
-                {EXPENSE_CATEGORIES.map((c) => (
+                <optgroup label="Payment method"><option value="Cash">Cash</option><option value="UPI">UPI account</option></optgroup>
+                <optgroup label="Expense category">{EXPENSE_CATEGORIES.map((c) => (
                   <option key={c.name} value={c.name}>
                     {c.name}
                   </option>
-                ))}
+                ))}</optgroup>
               </select>
             </label>
 
@@ -112,7 +113,7 @@ export function BudgetModal({
                 <input
                   id="budget-limit"
                   type="number"
-                  step="1"
+                  step="0.01"
                   min="1"
                   className="input input-has-prefix tabular"
                   placeholder="500"
