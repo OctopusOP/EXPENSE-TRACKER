@@ -1,19 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import {
-  Check,
-  Copy,
-  Database,
-  Download,
-  LogOut,
-  Moon,
-  RotateCcw,
-  Sun,
-} from 'lucide-react';
+import { Download, LogOut, Moon, Sun } from 'lucide-react';
 import { CURRENCIES } from '../constants/categories';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
-import { isFirebaseConfigured } from '../lib/firebase';
-import { resetDemoData } from '../services/dataService';
 import type { Budget, CurrencyCode, ThemeMode, Transaction, UserSettings } from '../types';
 import { exportJSON, exportTransactionsToCSV } from '../utils/format';
 
@@ -24,20 +13,12 @@ interface Props {
   onUpdateSettings: (patch: Partial<UserSettings>) => Promise<void>;
 }
 
-const ENV_TEMPLATE = `NEXT_PUBLIC_FIREBASE_API_KEY=your_api_key
-NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
-NEXT_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
-NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
-NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=1234567890
-NEXT_PUBLIC_FIREBASE_APP_ID=1:1234567890:web:abcdef`;
-
 export function SettingsView({ settings, transactions, budgets, onUpdateSettings }: Props) {
-  const { user, isDemoMode, updateDisplayName, logOut } = useAuth();
+  const { user, updateDisplayName, logOut } = useAuth();
   const { showToast } = useToast();
 
   const [displayName, setDisplayName] = useState(user?.displayName ?? '');
   const [savingName, setSavingName] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   const handleSaveName = async (e: FormEvent) => {
     e.preventDefault();
@@ -53,26 +34,13 @@ export function SettingsView({ settings, transactions, budgets, onUpdateSettings
     }
   };
 
-  const handleCopyEnv = async () => {
-    await navigator.clipboard.writeText(ENV_TEMPLATE);
-    setCopied(true);
-    showToast('Firebase .env template copied', 'info');
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const handleResetDemo = () => {
-    if (!user?.uid) return;
-    resetDemoData(user.uid);
-    showToast('Sample transactions and budgets restored', 'info');
-  };
-
   return (
     <div className="settings-grid">
       <div className="card">
         <div className="card-header">
           <div>
             <h2 className="card-title">Account profile</h2>
-            <p className="card-subtitle">Manage your identity and session</p>
+            <p className="card-subtitle">Your name and email address</p>
           </div>
         </div>
         <div className="card-body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -120,7 +88,6 @@ export function SettingsView({ settings, transactions, budgets, onUpdateSettings
               value={settings.currency}
               onChange={(e) => {
                 onUpdateSettings({ currency: e.target.value as CurrencyCode });
-                showToast(`Currency updated to ${e.target.value}`);
               }}
             >
               {CURRENCIES.map((c) => (
@@ -138,7 +105,12 @@ export function SettingsView({ settings, transactions, budgets, onUpdateSettings
                 type="button"
                 className={`segmented-btn ${settings.theme === 'light' ? 'active' : ''}`}
                 onClick={() => onUpdateSettings({ theme: 'light' as ThemeMode })}
-                style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 7,
+                }}
               >
                 <Sun size={15} />
                 Light
@@ -147,7 +119,12 @@ export function SettingsView({ settings, transactions, budgets, onUpdateSettings
                 type="button"
                 className={`segmented-btn ${settings.theme === 'dark' ? 'active' : ''}`}
                 onClick={() => onUpdateSettings({ theme: 'dark' as ThemeMode })}
-                style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 7,
+                }}
               >
                 <Moon size={15} />
                 Dark
@@ -161,7 +138,7 @@ export function SettingsView({ settings, transactions, budgets, onUpdateSettings
         <div className="card-header">
           <div>
             <h2 className="card-title">Data &amp; exports</h2>
-            <p className="card-subtitle">Download backups or reset sample records</p>
+            <p className="card-subtitle">Download your transactions or a full backup</p>
           </div>
         </div>
         <div className="card-body" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -184,55 +161,6 @@ export function SettingsView({ settings, transactions, budgets, onUpdateSettings
               <Download size={14} />
               Backup JSON
             </button>
-          </div>
-
-          {isDemoMode && (
-            <div style={{ paddingTop: 12, borderTop: '1px solid var(--border-subtle)' }}>
-              <button type="button" className="btn btn-danger-soft btn-sm" onClick={handleResetDemo}>
-                <RotateCcw size={14} />
-                Reset sample demo data
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div className="card">
-        <div className="card-header">
-          <div>
-            <h2 className="card-title">Firebase &amp; database status</h2>
-            <p className="card-subtitle">Cloud Firestore &amp; Firebase Auth integration</p>
-          </div>
-          <span className={`badge ${isFirebaseConfigured ? 'badge-income' : 'badge-warning'}`}>
-            <Database size={12} />
-            {isFirebaseConfigured ? 'Connected' : 'Demo Mode'}
-          </span>
-        </div>
-        <div className="card-body" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-            {isFirebaseConfigured
-              ? 'Your app is connected to Firebase Authentication and Cloud Firestore. All records sync in real time under users/{uid}.'
-              : 'Copy .env.example to .env.local and add your Firebase web app credentials, then deploy firestore.rules to switch from local storage to live Cloud Firestore.'}
-          </p>
-
-          <div className="code-block">
-            <button
-              type="button"
-              onClick={handleCopyEnv}
-              className="btn btn-ghost btn-sm"
-              style={{
-                position: 'absolute',
-                top: 8,
-                right: 8,
-                height: 28,
-                color: '#CBD5E1',
-                background: 'rgba(255,255,255,0.08)',
-              }}
-            >
-              {copied ? <Check size={13} /> : <Copy size={13} />}
-              {copied ? 'Copied' : 'Copy'}
-            </button>
-            <pre style={{ margin: 0 }}>{ENV_TEMPLATE}</pre>
           </div>
         </div>
       </div>

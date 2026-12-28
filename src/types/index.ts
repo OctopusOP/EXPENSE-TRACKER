@@ -37,7 +37,6 @@ export interface UserProfile {
   email: string;
   displayName: string;
   photoURL?: string;
-  isDemo?: boolean;
 }
 
 export type CurrencyCode = 'USD' | 'INR' | 'EUR' | 'GBP' | 'JPY';

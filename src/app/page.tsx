@@ -1,14 +1,19 @@
 'use client';
 
 import { App } from '../App';
-import { AuthProvider } from '../contexts/AuthContext';
+import { AuthProvider, useAuth } from '../contexts/AuthContext';
 import { ToastProvider } from '../contexts/ToastContext';
+
+function Account() {
+  const { user } = useAuth();
+  return <App key={user?.uid} />;
+}
 
 export default function Home() {
   return (
     <ToastProvider>
       <AuthProvider>
-        <App />
+        <Account />
       </AuthProvider>
     </ToastProvider>
   );

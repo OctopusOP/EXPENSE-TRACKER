@@ -1,7 +1,7 @@
 import { CURRENCIES } from '../constants/categories';
 import type { CurrencyCode, Transaction } from '../types';
 
-export function formatCurrency(amount: number, currency: CurrencyCode = 'USD', compact = false): string {
+export function formatCurrency(amount: number, currency: CurrencyCode = 'INR', compact = false): string {
   const meta = CURRENCIES.find((c) => c.code === currency) ?? CURRENCIES[0];
   return new Intl.NumberFormat(meta.locale, {
     style: 'currency',

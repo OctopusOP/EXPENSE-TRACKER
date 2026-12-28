@@ -1,26 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import {
-  AlertCircle,
-  ArrowRight,
-  BarChart3,
-  Eye,
-  EyeOff,
-  Lock,
-  Mail,
-  ShieldCheck,
-  Sparkles,
-  User,
-  Wallet,
-  Database,
-} from 'lucide-react';
+import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail, User, Wallet } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import { isFirebaseConfigured } from '../lib/firebase';
 import { useToast } from '../contexts/ToastContext';
 
 type AuthMode = 'signin' | 'signup' | 'reset';
 
 export function AuthScreen() {
-  const { signIn, signUp, signInWithGoogle, signInDemo, resetPassword } = useAuth();
+  const { signIn, signUp, signInWithGoogle, resetPassword } = useAuth();
   const { showToast } = useToast();
 
   const [mode, setMode] = useState<AuthMode>('signin');
@@ -75,63 +61,45 @@ export function AuthScreen() {
     }
   };
 
-  const handleDemo = async () => {
-    setError('');
-    setSubmitting(true);
-    try {
-      await signInDemo();
-      showToast('Exploring with sample data', 'info');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   return (
     <div className="auth-page">
       <aside className="auth-aside">
-        <div className="auth-aside-brand">
-          <div className="auth-aside-logo">
-            <Wallet size={19} strokeWidth={2.3} />
+        <div className="brand-mark">
+          <div className="brand-logo">
+            <Wallet size={22} />
           </div>
-          <span>Ledgerly</span>
+          Ledgerly
         </div>
-
-        <div className="auth-aside-content">
-          <h1>Clarity for every dollar you earn and spend.</h1>
-          <p>
-            A focused personal finance workspace backed by Firebase Authentication and real-time
-            Cloud Firestore sync.
-          </p>
-
-          <div className="auth-feature-list">
-            <div className="auth-feature-item">
-              <div className="auth-feature-icon">
-                <Database size={16} />
-              </div>
-              <span>Real-time Cloud Firestore storage with per-user security rules</span>
-            </div>
-            <div className="auth-feature-item">
-              <div className="auth-feature-icon">
-                <BarChart3 size={16} />
-              </div>
-              <span>Cashflow trends, category breakdowns, and monthly budgets</span>
-            </div>
-            <div className="auth-feature-item">
-              <div className="auth-feature-icon">
-                <ShieldCheck size={16} />
-              </div>
-              <span>Email, Google sign-in, password reset, and CSV exports</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="auth-aside-foot">
-          {isFirebaseConfigured
-            ? 'Connected to Firebase Auth & Cloud Firestore'
-            : 'Demo Mode active — add Firebase keys in .env to enable cloud sync'}
+        <h1>
+          Your money,
+          <br />
+          <em>in focus.</em>
+        </h1>
+        <div className="glass-balance" aria-hidden="true">
+          <span>Total balance</span>
+          <strong>₹1,24,850</strong>
+          <svg viewBox="0 0 300 80" fill="none">
+            <defs>
+              <linearGradient id="mist" x2="0" y2="1">
+                <stop stopColor="#a0ffe7" stopOpacity=".45" />
+                <stop offset="1" stopColor="#a0ffe7" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M0 65 Q14 64 27 52 T55 50 T84 43 T111 38 T145 30 T180 29 T214 25 T246 20 T285 9 L285 80 H0Z"
+              fill="url(#mist)"
+            />
+            <path
+              d="M0 65 Q14 64 27 52 T55 50 T84 43 T111 38 T145 30 T180 29 T214 25 T246 20 T285 9"
+              stroke="#a0ffe7"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+            <circle cx="285" cy="9" r="9" fill="#a0ffe7" opacity=".3" />
+            <circle cx="285" cy="9" r="4" fill="#a0ffe7" />
+          </svg>
         </div>
       </aside>
-
       <main className="auth-main">
         <div className="auth-card">
           <div className="auth-header">
@@ -141,21 +109,11 @@ export function AuthScreen() {
               {mode === 'reset' && 'Reset your password'}
             </h2>
             <p>
-              {mode === 'signin' && 'Sign in to access your expenses and budgets.'}
-              {mode === 'signup' && 'Start tracking your finances in under a minute.'}
+              {mode === 'signin' && 'Sign in to your Ledgerly account.'}
+              {mode === 'signup' && 'Set up your personal account.'}
               {mode === 'reset' && 'Enter your email and we will send a recovery link.'}
             </p>
           </div>
-
-          {!isFirebaseConfigured && (
-            <div className="auth-notice" role="note">
-              <Sparkles size={15} style={{ flexShrink: 0, marginTop: 2 }} />
-              <span>
-                Firebase keys are not configured yet. Sign in with any email or use the demo
-                account below — data persists locally in your browser.
-              </span>
-            </div>
-          )}
 
           {error && (
             <div className="form-error" role="alert">
@@ -185,7 +143,7 @@ export function AuthScreen() {
                     id="auth-name"
                     type="text"
                     className="input"
-                    placeholder="Alex Morgan"
+                    placeholder="Your full name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     required
@@ -278,48 +236,35 @@ export function AuthScreen() {
 
           {mode !== 'reset' && (
             <>
-              <div className="auth-divider">or continue with</div>
+              <div className="auth-divider">or</div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {isFirebaseConfigured && (
-                  <button
-                    id="auth-google-btn"
-                    type="button"
-                    className="btn btn-secondary w-full"
-                    onClick={handleGoogle}
-                    disabled={submitting}
-                  >
-                    <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
-                      <path
-                        fill="#4285F4"
-                        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
-                      />
-                      <path
-                        fill="#34A853"
-                        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
-                      />
-                      <path
-                        fill="#FBBC05"
-                        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
-                      />
-                      <path
-                        fill="#EA4335"
-                        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
-                      />
-                    </svg>
-                    Continue with Google
-                  </button>
-                )}
-
                 <button
-                  id="auth-demo-btn"
+                  id="auth-google-btn"
                   type="button"
                   className="btn btn-secondary w-full"
-                  onClick={handleDemo}
+                  onClick={handleGoogle}
                   disabled={submitting}
                 >
-                  <Sparkles size={15} />
-                  Try Demo Workspace
+                  <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      fill="#4285F4"
+                      d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
+                    />
+                  </svg>
+                  Continue with Google
                 </button>
               </div>
             </>

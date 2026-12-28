@@ -6,12 +6,11 @@ A clean, modern personal expense tracker built with **React**, **TypeScript**, *
 
 - **Authentication**: Email & Password sign-up/sign-in, Google Sign-In, Password Reset, and protected per-user sessions.
 - **Cloud Firestore Real-Time Sync**: Live `onSnapshot` listeners scoped strictly under `users/{uid}` with validated security rules (`firestore.rules`).
-- **Dual-Mode (Instant Demo Mode)**: Runs immediately out of the box with sample data persisted in `localStorage` when Firebase credentials are not yet configured.
 - **Overview Dashboard**: Total balance, monthly income, expenses, savings rate, 6-month cashflow bar chart, category donut chart, and recent transactions.
 - **Transactions Ledger**: Add/Edit/Delete modal, search, multi-facet filtering (month/all-time, type, category, payment method), column sorting, and **CSV export**.
 - **Monthly Budgets**: Set category spending targets with live progress bars and threshold statuses (`On track`, `Near limit`, `Exceeded`).
 - **Analytics**: Daily spending pace area chart, category breakdown table, and top expense merchants.
-- **Preferences & Themes**: Currency switcher (`USD`, `INR`, `EUR`, `GBP`, `JPY`), Light/Dark mode toggle, JSON backup export, and Firebase status panel.
+- **Preferences & Themes**: Currency switcher (`USD`, `INR`, `EUR`, `GBP`, `JPY`), Light/Dark mode toggle and JSON backup export.
 
 ## Quick Start
 
@@ -44,7 +43,7 @@ npx firebase-tools login
 npx firebase-tools deploy --only firestore --project YOUR_PROJECT_ID
 ```
 
-7. Restart `npm run dev`. The sidebar badge will switch automatically from **Local Demo Mode** to **Firestore Synced**.
+7. Restart `npm run dev` and sign in. Authentication requires valid Firebase settings.
 
 ## Data Model (Cloud Firestore)
 
@@ -63,7 +62,7 @@ Use Node.js 24 and npm. Test locally with `npm run build` followed by `npm start
 
 1. Push the Next.js changes to GitHub and import the repository at https://vercel.com/new.
 2. Select Next.js, use the repository root, and leave build and output settings at their defaults.
-3. Add the six public Firebase web settings above to Vercel before deploying. Leave them blank for a browser-only demo. Never put service account credentials in public variables.
+3. Add the six public Firebase web settings above to Vercel before deploying. Sign-in is unavailable without configuration. Never put service account credentials in public variables.
 4. Deploy and add your production hostname under Firebase Authentication → Settings → Authorized domains. Add any custom sign-in domain there too.
 5. Verify sign-in and save a transaction. Refresh to confirm it persists. Redeploy after changing environment variables.
 

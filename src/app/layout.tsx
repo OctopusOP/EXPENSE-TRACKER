@@ -4,7 +4,7 @@ import '../index.css';
 
 export const metadata: Metadata = {
   title: 'Ledgerly — Personal Expense Tracker & Budget Planner',
-  description: 'Track income, expenses, and monthly budgets with Firebase authentication and Cloud Firestore sync.',
+  description: 'Track income, expenses, and monthly budgets in one place.',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

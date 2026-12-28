@@ -1,13 +1,5 @@
-import { useMemo } from 'react';
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { useMemo, useState } from 'react';
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { CategoryIcon } from '../components/CategoryIcon';
 import type { CurrencyCode, ThemeMode, Transaction } from '../types';
 import { formatCurrency, formatMonthLabel } from '../utils/format';
@@ -20,9 +12,10 @@ interface Props {
 }
 
 export function AnalyticsView({ transactions, selectedMonth, currency, theme }: Props) {
+  const [cumulative, setCumulative] = useState(false);
   const monthTxs = useMemo(
     () => transactions.filter((t) => t.date.startsWith(selectedMonth)),
-    [transactions, selectedMonth]
+    [transactions, selectedMonth],
   );
 
   const expenses = useMemo(() => monthTxs.filter((t) => t.type === 'expense'), [monthTxs]);
@@ -36,9 +29,12 @@ export function AnalyticsView({ transactions, selectedMonth, currency, theme }: 
       const day = Number(t.date.split('-')[2]);
       map.set(day, (map.get(day) ?? 0) + t.amount);
     });
+    let running = 0;
     return Array.from({ length: daysInMonth }, (_, i) => {
       const day = i + 1;
+      running += map.get(day) ?? 0;
       return {
+        Total: Math.round(running * 100) / 100,
         day: String(day),
         Spent: Math.round((map.get(day) ?? 0) * 100) / 100,
       };
@@ -74,6 +70,8 @@ export function AnalyticsView({ transactions, selectedMonth, currency, theme }: 
       .slice(0, 6);
   }, [expenses]);
 
+  const peak = dailySeries.reduce((best, day) => (day.Spent > best.Spent ? day : best));
+  const activeDays = dailySeries.filter((day) => day.Spent > 0).length;
   const gridColor = theme === 'dark' ? '#263040' : '#EDF2F7';
   const tickColor = theme === 'dark' ? '#94A3B8' : '#64748B';
   const tooltipBg = theme === 'dark' ? '#151B23' : '#FFFFFF';
@@ -81,16 +79,49 @@ export function AnalyticsView({ transactions, selectedMonth, currency, theme }: 
 
   return (
     <>
+      <section className="insight-grid" aria-label="Monthly spending summary">
+        <article className="card insight-total">
+          <span>Total spent</span>
+          <strong>{formatCurrency(totalExpense, currency)}</strong>
+          <small>{formatMonthLabel(selectedMonth)}</small>
+        </article>
+        <article className="card">
+          <span>Average expense</span>
+          <strong>
+            {formatCurrency(expenses.length ? totalExpense / expenses.length : 0, currency)}
+          </strong>
+          <small>
+            {expenses.length} {expenses.length === 1 ? 'payment' : 'payments'}
+          </small>
+        </article>
+        <article className="card">
+          <span>Highest daily spend</span>
+          <strong>{formatCurrency(peak.Spent, currency)}</strong>
+          <small>
+            {activeDays ? peak.day + ' ' + formatMonthLabel(selectedMonth) : 'No expenses yet'}
+          </small>
+        </article>
+      </section>
       <div className="card">
         <div className="card-header">
           <div>
-            <h2 className="card-title">Daily spending pace</h2>
-            <p className="card-subtitle">Outflows recorded across {formatMonthLabel(selectedMonth)}</p>
+            <h2 className="card-title">Spending over time</h2>
+            <p className="card-subtitle">
+              {activeDays} {activeDays === 1 ? 'day' : 'days'} with expenses
+            </p>
           </div>
-          <span className="badge badge-neutral tabular">
-            Avg / tx:{' '}
-            {expenses.length > 0 ? formatCurrency(totalExpense / expenses.length, currency) : formatCurrency(0, currency)}
-          </span>
+          <div className="chart-toggle">
+            {['Daily', 'Cumulative'].map((label, i) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={cumulative === Boolean(i)}
+                onClick={() => setCumulative(Boolean(i))}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
         <div className="card-body">
           <div className="chart-container">
@@ -98,12 +129,17 @@ export function AnalyticsView({ transactions, selectedMonth, currency, theme }: 
               <AreaChart data={dailySeries} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
                 <defs>
                   <linearGradient id="spendFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0F766E" stopOpacity={0.22} />
-                    <stop offset="95%" stopColor="#0F766E" stopOpacity={0.01} />
+                    <stop offset="5%" stopColor="#8764f2" stopOpacity={0.38} />
+                    <stop offset="95%" stopColor="#8764f2" stopOpacity={0.01} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                <XAxis dataKey="day" tick={{ fill: tickColor, fontSize: 11.5 }} axisLine={false} tickLine={false} />
+                <XAxis
+                  dataKey="day"
+                  tick={{ fill: tickColor, fontSize: 11.5 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <YAxis
                   tick={{ fill: tickColor, fontSize: 11.5 }}
                   axisLine={false}
@@ -118,12 +154,13 @@ export function AnalyticsView({ transactions, selectedMonth, currency, theme }: 
                     fontSize: 12.5,
                   }}
                   formatter={(v) => formatCurrency(Number(v), currency)}
-                  labelFormatter={(l) => `${formatMonthLabel(selectedMonth, true)} ${l}`}
+                  labelFormatter={(l) => `${l} ${formatMonthLabel(selectedMonth)}`}
                 />
                 <Area
+                  isAnimationActive={false}
                   type="monotone"
-                  dataKey="Spent"
-                  stroke="#0F766E"
+                  dataKey={cumulative ? 'Total' : 'Spent'}
+                  stroke="#8764f2"
                   strokeWidth={2.2}
                   fill="url(#spendFill)"
                 />
@@ -133,7 +170,7 @@ export function AnalyticsView({ transactions, selectedMonth, currency, theme }: 
         </div>
       </div>
 
-      <section className="dashboard-charts" style={{ gridTemplateColumns: '1.35fr 1fr' }}>
+      <section className="dashboard-charts">
         <div className="card" style={{ overflow: 'hidden' }}>
           <div className="card-header" style={{ paddingBottom: 14 }}>
             <div>
@@ -146,42 +183,34 @@ export function AnalyticsView({ transactions, selectedMonth, currency, theme }: 
               <div className="empty-title">No expense data yet</div>
             </div>
           ) : (
-            <div className="table-scroll">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Category</th>
-                    <th className="text-right">Count</th>
-                    <th className="text-right">Average</th>
-                    <th className="text-right">Share</th>
-                    <th className="text-right">Total</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {categoryTable.map((row) => (
-                    <tr key={row.category}>
-                      <td>
-                        <div className="tx-left">
-                          <CategoryIcon category={row.category} theme={theme} size={15} />
-                          <span style={{ fontWeight: 600 }}>{row.category}</span>
-                        </div>
-                      </td>
-                      <td className="text-right tabular" style={{ color: 'var(--text-muted)' }}>
-                        {row.count}
-                      </td>
-                      <td className="text-right tabular" style={{ color: 'var(--text-secondary)' }}>
-                        {formatCurrency(row.avg, currency)}
-                      </td>
-                      <td className="text-right tabular" style={{ color: 'var(--text-muted)' }}>
-                        {row.share.toFixed(1)}%
-                      </td>
-                      <td className="text-right tabular" style={{ fontWeight: 700 }}>
-                        {formatCurrency(row.total, currency)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div>
+              {categoryTable.map((row, i) => (
+                <div className="share-row" key={row.category}>
+                  <div className="share-line">
+                    <div className="tx-left">
+                      <CategoryIcon category={row.category} theme={theme} size={16} />
+                      <div>
+                        <b>{row.category}</b>
+                        <small>
+                          {row.count} × {formatCurrency(row.avg, currency)} avg.
+                        </small>
+                      </div>
+                    </div>
+                    <div className="text-right tabular">
+                      <b>{formatCurrency(row.total, currency)}</b>
+                      <small>{row.share.toFixed(1)}%</small>
+                    </div>
+                  </div>
+                  <div className="share-track">
+                    <div
+                      style={{
+                        width: row.share + '%',
+                        background: ['#8365f6', '#13ba9b', '#f0819f', '#edab48', '#5595ef'][i % 5],
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>

@@ -57,8 +57,9 @@ export function App() {
 
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [budgets, setBudgets] = useState<Budget[]>([]);
-  const [settings, setSettings] = useState<UserSettings>({ currency: 'USD', theme: 'light' });
-  const [dataLoading, setDataLoading] = useState(false);
+  const [settings, setSettings] = useState<UserSettings>({ currency: 'INR', theme: 'light' });
+  const [dataLoading, setDataLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // Modals
   const [txModalOpen, setTxModalOpen] = useState(false);
@@ -73,42 +74,43 @@ export function App() {
 
   // Real-time data subscriptions scoped to authenticated user
   useEffect(() => {
-    if (!user?.uid) {
-      setTransactions([]);
-      setBudgets([]);
-      return;
-    }
+    if (!user?.uid) return;
 
-    setDataLoading(true);
+    const pending = new Set(['transactions', 'budgets', 'settings']);
+    const ready = (key: string) => {
+      pending.delete(key);
+      if (!pending.size) setDataLoading(false);
+    };
+    const fail = () => setLoadFailed(true);
     const unsubTx = subscribeTransactions(
       user.uid,
       (list) => {
         setTransactions(list);
-        setDataLoading(false);
+        ready('transactions');
       },
-      (err) => {
-        console.error('Transactions sync error:', err);
-        showToast('Failed to sync transactions from database', 'error');
-        setDataLoading(false);
-      }
+      fail
     );
 
     const unsubBudgets = subscribeBudgets(
       user.uid,
-      (list) => setBudgets(list),
-      (err) => console.error('Budgets sync error:', err)
+      (list) => {
+        setBudgets(list);
+        ready('budgets');
+      },
+      fail
     );
 
     const unsubSettings = subscribeSettings(user.uid, (next) => {
       setSettings(next);
-    });
+      ready('settings');
+    }, fail);
 
     return () => {
       unsubTx();
       unsubBudgets();
       unsubSettings();
     };
-  }, [user?.uid, showToast]);
+  }, [user?.uid]);
 
   const handleOpenAddTx = () => {
     setEditingTx(null);
@@ -151,8 +153,12 @@ export function App() {
 
   const handleUpdateSettings = async (patch: Partial<UserSettings>) => {
     if (!user) return;
-    setSettings((prev) => ({ ...prev, ...patch }));
-    await updateSettings(user.uid, patch);
+    try {
+      await updateSettings(user.uid, patch);
+      if (patch.currency) showToast('Currency updated to ' + patch.currency);
+    } catch {
+      showToast('Could not save preferences. Please try again.', 'error');
+    }
   };
 
   if (authLoading) {
@@ -238,6 +244,8 @@ export function App() {
 
             <button
               id="add-tx-btn"
+              disabled={loadFailed || dataLoading}
+              aria-label="Add transaction"
               type="button"
               className="btn btn-primary btn-sm"
               style={{ height: 36 }}
@@ -250,7 +258,12 @@ export function App() {
         </header>
 
         <main className="content">
-          {dataLoading ? (
+          {loadFailed ? (
+            <div className="empty-state" role="alert">
+              <p>We couldn’t load your account. Please try again.</p>
+              <button className="btn btn-primary" onClick={() => window.location.reload()}>Retry</button>
+            </div>
+          ) : dataLoading ? (
             <div className="empty-state" style={{ padding: '80px 20px' }}>
               <div className="spinner" />
               <span style={{ color: 'var(--text-muted)', fontSize: 13.5 }}>Syncing your ledger...</span>
@@ -277,7 +290,7 @@ export function App() {
                   theme={settings.theme}
                   onAddTransaction={handleOpenAddTx}
                   onEditTransaction={handleEditTx}
-                  onDeleteTransaction={handleDeleteTx}
+                  onDeleteTransaction={(id) => handleDeleteTx(id).catch(() => showToast('Could not delete transaction.', 'error'))}
                 />
               )}
 

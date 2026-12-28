@@ -30,7 +30,7 @@ export function BudgetModal({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  const symbol = CURRENCIES.find((c) => c.code === currency)?.symbol ?? '$';
+  const symbol = CURRENCIES.find((c) => c.code === currency)?.symbol ?? '₹';
 
   useEffect(() => {
     if (!open) return;
@@ -62,8 +62,8 @@ export function BudgetModal({
     try {
       await onSave({ category, limit: numeric, month });
       onClose();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save budget.');
+    } catch {
+      setError('Failed to save budget.');
     } finally {
       setSaving(false);
     }
@@ -134,10 +134,16 @@ export function BudgetModal({
                 type="button"
                 className="btn btn-danger-soft btn-sm"
                 onClick={async () => {
+                  if (!window.confirm('Remove this budget?')) return;
                   setSaving(true);
-                  await onDelete(initialBudget.id);
-                  setSaving(false);
-                  onClose();
+                  try {
+                    await onDelete(initialBudget.id);
+                    onClose();
+                  } catch {
+                    setError('Could not remove the budget. Please try again.');
+                  } finally {
+                    setSaving(false);
+                  }
                 }}
                 disabled={saving}
               >

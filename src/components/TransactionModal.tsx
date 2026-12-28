@@ -31,12 +31,12 @@ export function TransactionModal({
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState(EXPENSE_CATEGORIES[1].name);
   const [date, setDate] = useState(getTodayISO());
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('Card');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('UPI');
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  const symbol = CURRENCIES.find((c) => c.code === currency)?.symbol ?? '$';
+  const symbol = CURRENCIES.find((c) => c.code === currency)?.symbol ?? '₹';
   const categories = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
 
   useEffect(() => {
@@ -56,7 +56,7 @@ export function TransactionModal({
       setAmount('');
       setCategory(EXPENSE_CATEGORIES[1].name);
       setDate(getTodayISO());
-      setPaymentMethod('Card');
+      setPaymentMethod('UPI');
       setNotes('');
     }
   }, [open, initialTx]);
@@ -108,21 +108,21 @@ export function TransactionModal({
         initialTx?.id
       );
       onClose();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save transaction.');
+    } catch {
+      setError('Failed to save transaction.');
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async () => {
-    if (!initialTx || !onDelete) return;
+    if (!initialTx || !onDelete || !window.confirm('Delete this transaction?')) return;
     setSaving(true);
     try {
       await onDelete(initialTx.id);
       onClose();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete transaction.');
+    } catch {
+      setError('Failed to delete transaction.');
     } finally {
       setSaving(false);
     }
@@ -203,7 +203,7 @@ export function TransactionModal({
                 type="text"
                 className="input"
                 maxLength={120}
-                placeholder={type === 'income' ? 'e.g. Monthly Salary' : 'e.g. Whole Foods Market'}
+                placeholder={type === 'income' ? 'e.g. Monthly Salary' : 'e.g. Groceries'}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 required

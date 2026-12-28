@@ -271,7 +271,9 @@ export function TransactionsView({
                       <button
                         type="button"
                         className="btn-icon"
-                        onClick={() => onDeleteTransaction(tx.id)}
+                        onClick={() => {
+                          if (window.confirm('Delete this transaction?')) onDeleteTransaction(tx.id);
+                        }}
                         title="Delete"
                         aria-label={`Delete ${tx.title}`}
                       >

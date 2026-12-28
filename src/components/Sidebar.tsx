@@ -28,7 +28,7 @@ const NAV_ITEMS: { id: AppView; label: string; icon: typeof LayoutDashboard }[] 
 ];
 
 export function Sidebar({ activeView, mobileOpen, onSelect, onCloseMobile }: Props) {
-  const { user, isDemoMode, logOut } = useAuth();
+  const { user, logOut } = useAuth();
 
   return (
     <>
@@ -77,11 +77,6 @@ export function Sidebar({ activeView, mobileOpen, onSelect, onCloseMobile }: Pro
         </nav>
 
         <div className="sidebar-footer">
-          <div className="sync-pill" title={isDemoMode ? 'Stored locally in browser' : 'Synced with Cloud Firestore'}>
-            <span className={`sync-dot ${isDemoMode ? 'demo' : 'live'}`} />
-            <span>{isDemoMode ? 'Local Demo Mode' : 'Firestore Synced'}</span>
-          </div>
-
           {user && (
             <div className="user-mini">
               <div className="avatar">{getInitials(user.displayName)}</div>

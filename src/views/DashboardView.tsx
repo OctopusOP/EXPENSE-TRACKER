@@ -245,8 +245,8 @@ export function DashboardView({
                     }}
                     formatter={(value) => formatCurrency(Number(value), currency)}
                   />
-                  <Bar dataKey="Income" fill="#0F766E" radius={[6, 6, 0, 0]} maxBarSize={28} />
-                  <Bar dataKey="Expenses" fill={theme === 'dark' ? '#475569' : '#CBD5E1'} radius={[6, 6, 0, 0]} maxBarSize={28} />
+                  <Bar dataKey="Income" fill="#8063f0" radius={[6, 6, 0, 0]} maxBarSize={28} />
+                  <Bar dataKey="Expenses" fill={theme === 'dark' ? '#50d7bf' : '#28bda5'} radius={[6, 6, 0, 0]} maxBarSize={28} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -275,6 +275,7 @@ export function DashboardView({
                         data={categoryBreakdown}
                         dataKey="value"
                         nameKey="name"
+                        isAnimationActive={false}
                         innerRadius={56}
                         outerRadius={82}
                         paddingAngle={2.5}
